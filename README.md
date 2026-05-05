@@ -8,7 +8,7 @@ Proyecto base para emision y trazabilidad de comprobantes electronicos SRI:
 - Guia de Remision
 
 ## Stack
-- Java 17
+- Java 21
 - Spring Boot 3
 - PostgreSQL
 - Liquibase
