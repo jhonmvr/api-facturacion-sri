@@ -1,0 +1,471 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-comprobante
+      author: codex
+      changes:
+        - createTable:
+            tableName: comprobante
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: tipo
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: clave_acceso
+                  type: VARCHAR(49)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: secuencial
+                  type: VARCHAR(9)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ambiente
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: estado
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: codigo_numerico
+                  type: VARCHAR(8)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: serie
+                  type: VARCHAR(6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ruc
+                  type: VARCHAR(13)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: fecha_emision
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: creado_en
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actualizado_en
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 002-create-comprobante-xml
+      author: codex
+      changes:
+        - createTable:
+            tableName: comprobante_xml
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: comprobante_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: xml_generado
+                  type: TEXT
+              - column:
+                  name: xml_firmado
+                  type: TEXT
+              - column:
+                  name: xml_autorizado
+                  type: TEXT
+              - column:
+                  name: hash_sha256
+                  type: VARCHAR(64)
+        - addForeignKeyConstraint:
+            baseTableName: comprobante_xml
+            baseColumnNames: comprobante_id
+            referencedTableName: comprobante
+            referencedColumnNames: id
+            constraintName: fk_comprobante_xml_comprobante
+            onDelete: CASCADE
+  - changeSet:
+      id: 003-create-sri-recepcion
+      author: codex
+      changes:
+        - createTable:
+            tableName: sri_recepcion
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: comprobante_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: estado
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: codigo
+                  type: VARCHAR(30)
+              - column:
+                  name: mensajes
+                  type: TEXT
+              - column:
+                  name: fecha_evento
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: sri_recepcion
+            baseColumnNames: comprobante_id
+            referencedTableName: comprobante
+            referencedColumnNames: id
+            constraintName: fk_sri_recepcion_comprobante
+            onDelete: CASCADE
+  - changeSet:
+      id: 004-create-sri-autorizacion
+      author: codex
+      changes:
+        - createTable:
+            tableName: sri_autorizacion
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: comprobante_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: estado
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: numero_autorizacion
+                  type: VARCHAR(80)
+              - column:
+                  name: mensajes
+                  type: TEXT
+              - column:
+                  name: fecha_evento
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: sri_autorizacion
+            baseColumnNames: comprobante_id
+            referencedTableName: comprobante
+            referencedColumnNames: id
+            constraintName: fk_sri_autorizacion_comprobante
+            onDelete: CASCADE
+  - changeSet:
+      id: 005-create-evento-comprobante
+      author: codex
+      changes:
+        - createTable:
+            tableName: evento_comprobante
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: comprobante_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tipo_evento
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: detalle
+                  type: TEXT
+              - column:
+                  name: fecha_evento
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: evento_comprobante
+            baseColumnNames: comprobante_id
+            referencedTableName: comprobante
+            referencedColumnNames: id
+            constraintName: fk_evento_comprobante
+            onDelete: CASCADE
+  - changeSet:
+      id: 006-create-signature-provider-catalog
+      author: codex
+      changes:
+        - createTable:
+            tableName: signature_provider_catalog
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: provider_code
+                  type: VARCHAR(80)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: display_name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: provider_type
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: config_json
+                  type: TEXT
+  - changeSet:
+      id: 007-create-signature-credential
+      author: codex
+      changes:
+        - createTable:
+            tableName: signature_credential
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: ruc
+                  type: VARCHAR(13)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: razon_social
+                  type: VARCHAR(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: provider_code
+                  type: VARCHAR(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: certificate_alias
+                  type: VARCHAR(200)
+              - column:
+                  name: object_key
+                  type: VARCHAR(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: object_version
+                  type: VARCHAR(150)
+              - column:
+                  name: cert_serial_number
+                  type: VARCHAR(200)
+              - column:
+                  name: cert_issuer
+                  type: VARCHAR(500)
+              - column:
+                  name: cert_subject
+                  type: VARCHAR(500)
+              - column:
+                  name: cert_not_before
+                  type: TIMESTAMP
+              - column:
+                  name: cert_not_after
+                  type: TIMESTAMP
+              - column:
+                  name: cert_fingerprint_sha256
+                  type: VARCHAR(128)
+              - column:
+                  name: signature_profile
+                  type: VARCHAR(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: signature_credential
+            columnNames: ruc, provider_code, active
+            constraintName: uq_signature_credential_ruc_provider_active
+        - addForeignKeyConstraint:
+            baseTableName: signature_credential
+            baseColumnNames: provider_code
+            referencedTableName: signature_provider_catalog
+            referencedColumnNames: provider_code
+            constraintName: fk_signature_credential_provider
+  - changeSet:
+      id: 008-create-signature-credential-secret
+      author: codex
+      changes:
+        - createTable:
+            tableName: signature_credential_secret
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: credential_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: encrypted_password
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: key_ref
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: algorithm
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: iv
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: salt
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: signature_credential_secret
+            baseColumnNames: credential_id
+            referencedTableName: signature_credential
+            referencedColumnNames: id
+            constraintName: fk_signature_credential_secret_credential
+            onDelete: CASCADE
+  - changeSet:
+      id: 009-seed-signature-providers
+      author: codex
+      changes:
+        - insert:
+            tableName: signature_provider_catalog
+            columns:
+              - column: {name: provider_code, value: P12_GENERIC}
+              - column: {name: display_name, value: "P12/PFX generic"}
+              - column: {name: provider_type, value: P12}
+              - column: {name: enabled, valueBoolean: true}
+        - insert:
+            tableName: signature_provider_catalog
+            columns:
+              - column: {name: provider_code, value: SECURITY_DATA_PKCS11}
+              - column: {name: display_name, value: "Security Data PKCS11"}
+              - column: {name: provider_type, value: PKCS11}
+              - column: {name: enabled, valueBoolean: true}
+        - insert:
+            tableName: signature_provider_catalog
+            columns:
+              - column: {name: provider_code, value: BCE_PKCS11}
+              - column: {name: display_name, value: "BCE PKCS11"}
+              - column: {name: provider_type, value: PKCS11}
+              - column: {name: enabled, valueBoolean: true}
+        - insert:
+            tableName: signature_provider_catalog
+            columns:
+              - column: {name: provider_code, value: UANATACA_PKCS11}
+              - column: {name: display_name, value: "Uanataca PKCS11"}
+              - column: {name: provider_type, value: PKCS11}
+              - column: {name: enabled, valueBoolean: true}
+        - insert:
+            tableName: signature_provider_catalog
+            columns:
+              - column: {name: provider_code, value: ECLIPSOFT_PKCS11}
+              - column: {name: display_name, value: "Eclipsoft PKCS11"}
+              - column: {name: provider_type, value: PKCS11}
+              - column: {name: enabled, valueBoolean: true}
+        - insert:
+            tableName: signature_provider_catalog
+            columns:
+              - column: {name: provider_code, value: DATIL_PKCS11}
+              - column: {name: display_name, value: "Datil PKCS11"}
+              - column: {name: provider_type, value: PKCS11}
+              - column: {name: enabled, valueBoolean: true}
+        - insert:
+            tableName: signature_provider_catalog
+            columns:
+              - column: {name: provider_code, value: REMOTE_PROVIDER}
+              - column: {name: display_name, value: "Remote Signing Provider"}
+              - column: {name: provider_type, value: REMOTE}
+              - column: {name: enabled, valueBoolean: true}

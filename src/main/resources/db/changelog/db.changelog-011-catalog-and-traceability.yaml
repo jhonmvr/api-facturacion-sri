@@ -1,0 +1,108 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-add-soap-columns
+      author: codex
+      changes:
+        - addColumn:
+            tableName: sri_recepcion
+            columns:
+              - column:
+                  name: solicitud_soap
+                  type: TEXT
+        - addColumn:
+            tableName: sri_autorizacion
+            columns:
+              - column:
+                  name: codigo
+                  type: VARCHAR(30)
+              - column:
+                  name: solicitud_soap
+                  type: TEXT
+              - column:
+                  name: respuesta_soap
+                  type: TEXT
+  - changeSet:
+      id: 012-create-tax-catalog
+      author: codex
+      changes:
+        - createTable:
+            tableName: tax_catalog_value
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: catalog_type
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: main_code
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aux_code
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rate
+                  type: DECIMAL(10,6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_from
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_to
+                  type: DATE
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(300)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: tax_catalog_value
+            indexName: idx_tax_catalog_lookup
+            columns:
+              - column:
+                  name: catalog_type
+              - column:
+                  name: main_code
+              - column:
+                  name: aux_code
+              - column:
+                  name: valid_from
+              - column:
+                  name: valid_to
+        - createIndex:
+            tableName: comprobante
+            indexName: idx_comprobante_ruc_estado
+            columns:
+              - column:
+                  name: ruc
+              - column:
+                  name: estado
+              - column:
+                  name: actualizado_en

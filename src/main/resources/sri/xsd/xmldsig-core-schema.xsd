@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema"
+        targetNamespace="http://www.w3.org/2000/09/xmldsig#"
+        xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+        elementFormDefault="qualified"
+        attributeFormDefault="unqualified">
+
+    <!--
+      Minimal XMLDSig schema required by SRI XSD imports.
+      For comprobantes, only ds:Signature reference is used.
+    -->
+    <element name="Signature" type="ds:SignatureType"/>
+
+    <complexType name="SignatureType">
+        <sequence>
+            <any namespace="##any" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+        </sequence>
+        <attribute name="Id" type="ID" use="optional"/>
+    </complexType>
+</schema>

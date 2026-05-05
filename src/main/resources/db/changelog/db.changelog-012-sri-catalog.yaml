@@ -1,0 +1,76 @@
+databaseChangeLog:
+  - changeSet:
+      id: sri-catalog-001-create-table
+      author: codex
+      changes:
+        - createTable:
+            tableName: sri_catalog_item
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: catalog_kind
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_code
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: label
+                  type: VARCHAR(600)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: INT
+              - column:
+                  name: valid_from
+                  type: DATE
+              - column:
+                  name: valid_to
+                  type: DATE
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            constraintName: ux_sri_catalog_item_kind_code
+            tableName: sri_catalog_item
+            columnNames: catalog_kind, item_code
+        - createIndex:
+            tableName: sri_catalog_item
+            indexName: idx_sri_catalog_kind_active
+            columns:
+              - column:
+                  name: catalog_kind
+              - column:
+                  name: active
+  - changeSet:
+      id: sri-catalog-002-seed
+      author: codex
+      changes:
+        - sqlFile:
+            path: sql/012-sri-catalog-seed.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+            stripComments: false

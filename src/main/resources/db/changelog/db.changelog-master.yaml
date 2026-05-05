@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/db.changelog-001-init.yaml
+  - include:
+      file: db/changelog/db.changelog-010-sri-recepcion-soap.yaml
+  - include:
+      file: db/changelog/db.changelog-011-catalog-and-traceability.yaml
+  - include:
+      file: db/changelog/db.changelog-012-sri-catalog.yaml

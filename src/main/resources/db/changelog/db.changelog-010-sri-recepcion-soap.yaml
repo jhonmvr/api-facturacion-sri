@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-add-respuesta-soap-to-sri-recepcion
+      author: codex
+      changes:
+        - addColumn:
+            tableName: sri_recepcion
+            columns:
+              - column:
+                  name: respuesta_soap
+                  type: TEXT

@@ -1,0 +1,66 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sri-api-postgres
+    environment:
+      POSTGRES_DB: sri_api
+      POSTGRES_USER: sri
+      POSTGRES_PASSWORD: sri
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio:latest
+    container_name: sri-api-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: sri-api-minio-init
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin;
+      mc mb -p local/sri-signatures || true;
+      mc anonymous set private local/sri-signatures || true;
+      "
+
+  api:
+    build: .
+    container_name: sri-rest-api
+    depends_on:
+      - postgres
+      - minio
+      - minio-init
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/sri_api
+      DB_USER: sri
+      DB_PASS: sri
+      DB_SCHEMA: public
+      SERVER_PORT: 8080
+      SIGNATURE_MASTER_KEY: change-this-master-key
+      SIGNATURE_DEFAULT_PROVIDER: P12_GENERIC
+      S3_ENABLED: "true"
+      S3_BUCKET: sri-signatures
+      S3_REGION: us-east-1
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
+  minio_data:

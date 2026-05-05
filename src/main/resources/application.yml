@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: sri-rest-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sri_api}
+    username: ${DB_USER:valoro}
+    password: ${DB_PASS:valoro_pass}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: ${DB_SCHEMA:public}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: ${DB_SCHEMA:public}
+    liquibase-schema: ${DB_SCHEMA:public}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+sri:
+  ws:
+    recepcion-url: ${SRI_RECEPCION_URL:https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl}
+    autorizacion-url: ${SRI_AUTORIZACION_URL:https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl}
+  ambiente: ${SRI_AMBIENTE:PRUEBAS}
+
+storage:
+  xml:
+    base-path: ${XML_BASE_PATH:./data/xml}
+  s3:
+    enabled: ${S3_ENABLED:true}
+    bucket: ${S3_BUCKET:sri-signatures}
+    region: ${S3_REGION:us-east-1}
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    access-key: ${S3_ACCESS_KEY:minioadmin}
+    secret-key: ${S3_SECRET_KEY:minioadmin}
+
+signature:
+  master-key: ${SIGNATURE_MASTER_KEY:change-this-master-key}
+  key-ref: ${SIGNATURE_KEY_REF:local-master}
+  default-provider-code: ${SIGNATURE_DEFAULT_PROVIDER:P12_GENERIC}
+  allowed-issuer-contains:
+    - SECURITY DATA
+    - BANCO CENTRAL
+    - UANATACA
+    - ECLIPSOFT
+    - DATIL
+    - CONSEJO DE LA JUDICATURA
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    ec.gob.sri.facturacion.infrastructure.sri.SoapSriRecepcionClient: ${LOG_LEVEL_SRI_SOAP:INFO}
+    ec.gob.sri.facturacion.infrastructure.sri.SoapSriAutorizacionClient: ${LOG_LEVEL_SRI_SOAP:INFO}
+
+validation:
+  comprobante:
+    strict-xsd: ${VALIDATION_COMPROBANTE_STRICT_XSD:true}
+    strict-catalogs: ${VALIDATION_COMPROBANTE_STRICT_CATALOGS:false}
+    xsd-base-path: ${VALIDATION_COMPROBANTE_XSD_BASE_PATH:classpath:sri/xsd}
